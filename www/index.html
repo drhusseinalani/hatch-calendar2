@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Egg Hatching Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--sky:#bfe9ff;--sky2:#e9f8ff;--grass:#8fd46b;--ink:#5a3b1e;--card:#fffdf2;--sun:#ffd23f;--red:#ff6b6b;--orange:#ff9f43}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky),var(--sky2) 60%,#d9f5c0);min-height:100vh;background-attachment:fixed}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.screen{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:20px 14px 150px}
+.hidden{display:none!important}
+.card{background:var(--card);border:4px solid var(--ink);border-radius:28px;padding:26px 22px;box-shadow:0 8px 0 rgba(90,59,30,.25);max-width:420px;margin:8vh auto 0;text-align:center}
+.card h1{margin:6px 0 4px;font-size:30px}
+.card p{margin:0 0 16px;opacity:.8}
+label{display:block;text-align:left;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:4px solid var(--sun)}
+button{font:inherit;font-weight:700;font-size:20px;color:#fff;background:var(--red);border:4px solid var(--ink);border-radius:18px;padding:12px 22px;margin-top:20px;cursor:pointer;box-shadow:0 5px 0 var(--ink);width:100%}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button.ghost{background:#8a94a0;font-size:16px;padding:9px;margin-top:12px}
+button.small{width:auto;font-size:15px;padding:6px 14px;margin:0;background:var(--orange);box-shadow:0 3px 0 var(--ink)}
+header{text-align:center;margin:6px 0 18px}
+header h2{margin:0;font-size:28px;text-shadow:2px 2px 0 #fff}
+.pill{display:inline-block;margin-top:8px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:800px){.grid{grid-template-columns:repeat(7,1fr);gap:14px}}
+.sq{aspect-ratio:1/1.2;background:var(--card);border:4px solid var(--ink);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:4px;text-align:center;box-shadow:0 5px 0 rgba(90,59,30,.3)}
+.sq .n{font-size:clamp(34px,9vw,52px);font-weight:700;line-height:1}
+.sq .d{font-size:13px;font-weight:600;opacity:.75;margin-top:2px}
+.sq .t{font-size:11.5px;font-weight:600;line-height:1.35;margin-top:3px;color:#7a4a1c}
+.sq .m{font-size:11px;font-weight:700;color:#fff;background:var(--orange);border-radius:10px;padding:2px 7px;margin-top:4px;line-height:1.2}
+.sq .e{position:absolute;top:2px;right:6px;font-size:18px}
+.sq.ms{background:#fff3c4}
+.sq.past{opacity:.55;background:#e8e2cf}
+.sq.past::after{content:"✔";position:absolute;bottom:2px;right:8px;color:#3a9d3a;font-weight:700}
+.sq.today{background:var(--sun);border-color:var(--red);transform:scale(1.07);z-index:2;animation:pulse 1.4s ease-in-out infinite;box-shadow:0 0 0 5px #fff,0 8px 0 var(--red)}
+.sq.today .m{background:var(--red)}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.sq.today{animation:none}}
+.legend{margin-top:20px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:12px 16px;font-size:14px;line-height:1.7}
+.actions{text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<svg id="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<g id="hen">
+<ellipse cx="50" cy="60" rx="34" ry="28" fill="#fff"/><path d="M80 48q22-14 18 8-4 14-18 10z" fill="#fff"/>
+<ellipse cx="46" cy="64" rx="17" ry="12" fill="#ffe3b0"/>
+<circle cx="30" cy="34" r="16" fill="#fff"/>
+<path d="M22 20q4-12 9-2 4-10 9 2z" fill="#ff5a5a"/>
+<path d="M14 36l-12 4 12 5z" fill="#ff9f43"/><circle cx="25" cy="32" r="3" fill="#5a3b1e"/>
+<circle cx="22" cy="44" r="4" fill="#ff8a8a"/>
+<path d="M40 88v10M58 88v10M34 98h12M52 98h12" stroke="#ff9f43" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g id="chick">
+<circle cx="30" cy="34" r="22" fill="#ffd93d"/><circle cx="30" cy="12" r="13" fill="#ffd93d"/>
+<path d="M27 0q3 6 6 0" stroke="#ffb703" stroke-width="3" fill="none"/>
+<path d="M16 14l-9 3 9 3z" fill="#ff9f43"/><circle cx="24" cy="11" r="2.5" fill="#5a3b1e"/><circle cx="21" cy="19" r="3" fill="#ff9a9a"/>
+<path d="M26 56v6M36 56v6" stroke="#ff9f43" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="cloud"><ellipse cx="40" cy="30" rx="40" ry="18" fill="#fff"/><circle cx="30" cy="20" r="16" fill="#fff"/><circle cx="55" cy="16" r="18" fill="#fff"/></g>
+</defs>
+<circle cx="700" cy="90" r="46" fill="#ffd23f"/><g stroke="#ffd23f" stroke-width="6" stroke-linecap="round"><path d="M700 22v-14M700 158v14M632 90h-14M768 90h14M652 42l-10-10M748 138l10 10M748 42l10-10M652 138l-10 10"/></g>
+<use href="#cloud" x="80" y="50"/><use href="#cloud" x="380" y="110" transform="scale(.8)"/><use href="#cloud" x="470" y="40"/>
+<path d="M0 400q150-70 300-10t300-20 200 20v210H0z" fill="#a6e07f"/>
+<path d="M0 470q200-50 400 0t400-10v140H0z" fill="#8fd46b"/>
+<g transform="translate(70 300)"><rect width="150" height="110" fill="#e8504a" stroke="#5a3b1e" stroke-width="4"/><path d="M-12 4L75-60 162 4z" fill="#b8352f" stroke="#5a3b1e" stroke-width="4" stroke-linejoin="round"/><rect x="45" y="40" width="60" height="70" fill="#fff" stroke="#5a3b1e" stroke-width="4"/><path d="M45 40l60 70M105 40l-60 70" stroke="#e8504a" stroke-width="4"/><circle cx="75" cy="-22" r="12" fill="#ffe9a8" stroke="#5a3b1e" stroke-width="3"/></g>
+<g stroke="#5a3b1e" stroke-width="3" fill="#fff"><path d="M300 440h260M300 470h260" fill="none" stroke-width="5"/><rect x="300" y="420" width="12" height="62"/><rect x="380" y="420" width="12" height="62"/><rect x="460" y="420" width="12" height="62"/><rect x="540" y="420" width="12" height="62"/></g>
+<g transform="translate(600 300)"><rect x="-4" y="60" width="16" height="70" fill="#a8693a" stroke="#5a3b1e" stroke-width="3"/><circle cx="4" cy="40" r="46" fill="#5dbb63" stroke="#5a3b1e" stroke-width="3"/><circle cx="-20" cy="55" r="9" fill="#ff6b6b"/><circle cx="25" cy="30" r="9" fill="#ff6b6b"/><circle cx="8" cy="62" r="9" fill="#ff6b6b"/></g>
+<use href="#hen" x="170" y="470" transform="translate(0 0)"/>
+<use href="#hen" x="620" y="460" transform="translate(1240 0) scale(-1 1)"/>
+<use href="#chick" x="330" y="520"/><use href="#chick" x="440" y="535"/><use href="#chick" x="520" y="515"/>
+<g fill="#ff9ecb"><circle cx="40" cy="560" r="7"/><circle cx="740" cy="540" r="7"/></g><g fill="#fff"><circle cx="110" cy="570" r="6"/><circle cx="700" cy="575" r="6"/></g>
+</svg>
+
+<main id="formScreen" class="screen">
+<form class="card" id="form" autocomplete="off">
+<div style="font-size:54px">🐣</div>
+<h1>Egg Hatching Calendar</h1>
+<p>Tell me about your eggs and I’ll count the days!</p>
+<div id="pick" class="hidden"><label for="pickSel">Choose a hatch</label><select id="pickSel"></select></div>
+<label for="name">Name</label>
+<input id="name" required maxlength="40" placeholder="e.g. Farm batch 1">
+<label for="type">Type of egg</label>
+<select id="type"><option value="chicken">🐔 Chicken – 21 days</option><option value="duck">🦆 Duck – 28 days</option><option value="quail">🐦 Quail – 18 days</option><option value="turkey">🦃 Turkey – 28 days</option><option value="goose">🐥 Goose – 30 days</option></select>
+<label for="eggs">Number of eggs</label>
+<input id="eggs" type="number" inputmode="numeric" min="1" max="9999" required placeholder="e.g. 12">
+<label for="start">Date eggs were set</label>
+<input id="start" type="date" required>
+<button type="submit" id="go">Start hatch 🥚</button>
+<button type="button" id="del" class="ghost hidden">🗑 Delete this hatch</button>
+</form>
+</main>
+
+<main id="calScreen" class="screen hidden">
+<header>
+<h2 id="title"></h2>
+<span class="pill" id="status"></span>
+</header>
+<section class="grid" id="grid" aria-label="Hatching calendar"></section>
+<div class="legend" id="legend"></div>
+<div class="actions"><button class="small" id="remind">🔔 Set 3 PM notifications</button> <button class="small" id="back">📋 My hatches / new</button><p id="note" style="font-weight:600;margin:10px 0 0"></p></div>
+</main>
+
+<script>
+(function(){
+var KEY='hatch-batches-v2',OLD='hatch-batch-v1';
+var TYPES={
+ chicken:{n:'Chicken',i:'🐔',days:21,lock:18,c:[7,14],t:[37.5,37.2],h:['45–50','65–70']},
+ duck:{n:'Duck',i:'🦆',days:28,lock:25,c:[7,14],t:[37.5,37.2],h:['55–60','65–75']},
+ quail:{n:'Quail',i:'🐦',days:18,lock:15,c:[7,14],t:[37.5,37.2],h:['45–50','65–70']},
+ turkey:{n:'Turkey',i:'🦃',days:28,lock:25,c:[7,14],t:[37.5,37.2],h:['50–55','65–70']},
+ goose:{n:'Goose',i:'🐥',days:30,lock:27,c:[7,14],t:[37.5,37.2],h:['50–55','65–75']}
+};
+function msOf(T){var m={};m[1]=['Eggs set','🥚'];m[T.c[0]]=['1st candling','🔦'];m[T.c[1]]=['2nd candling','🔦'];m[T.lock]=['Lockdown','🔒'];m[T.days-1]=['Pipping','🐥'];m[T.days]=['Hatch day!','🐣'];return m}
+var $=function(i){return document.getElementById(i)};
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function rd(){
+  try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&v.list)return v}catch(e){}
+  var s={list:[],cur:null};
+  try{var o=JSON.parse(localStorage.getItem(OLD));if(o&&o.name){o.id='h'+Date.now();s.list.push(o);s.cur=o.id}}catch(e){}
+  return s;
+}
+var S=rd();
+function wr(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){return S.list.filter(function(x){return x.id===S.cur})[0]||null}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+var today=iso(new Date()),delArm=false;
+function resetDel(){delArm=false;$('del').textContent='🗑 Delete this hatch'}
+function fill(){
+  var id=$('pickSel').value,b=S.list.filter(function(x){return x.id===id})[0];
+  $('name').value=b?b.name:'';$('type').value=b?(b.type||'chicken'):'chicken';$('eggs').value=b?b.eggs:'';$('start').value=b?b.start:today;
+  $('go').textContent=b?'Open calendar 🐣':'Start hatch 🥚';
+  $('del').classList.toggle('hidden',!b);resetDel();
+}
+function refresh(sel){
+  var o='<option value="new">➕ New hatch</option>';
+  S.list.forEach(function(b){o+='<option value="'+b.id+'">'+esc(b.name)+' · '+(TYPES[b.type]||TYPES.chicken).n+' · '+b.eggs+(b.eggs==1?' egg':' eggs')+' · set '+parse(b.start).toLocaleDateString(undefined,{day:'numeric',month:'short'})+'</option>'});
+  $('pickSel').innerHTML=o;
+  $('pick').classList.toggle('hidden',!S.list.length);
+  $('pickSel').value=S.list.some(function(b){return b.id===sel})?sel:'new';
+  fill();
+}
+$('pickSel').addEventListener('change',fill);
+$('del').addEventListener('click',function(){
+  var id=$('pickSel').value;
+  if(!delArm){delArm=true;$('del').textContent='Tap again to confirm delete';return}
+  S.list=S.list.filter(function(x){return x.id!==id});
+  if(S.cur===id)S.cur=S.list.length?S.list[0].id:null;
+  wr();refresh(S.cur);scheduleAll(false);
+});
+
+function show(b){
+  $('formScreen').classList.add('hidden');$('calScreen').classList.remove('hidden');
+  var start=parse(b.start),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  var day=Math.round((t-start)/864e5)+1;
+  var T=TYPES[b.type]||TYPES.chicken,N=T.days,L=T.lock,M=msOf(T);
+  $('title').textContent=T.i+' '+b.name+' · '+b.eggs+(b.eggs==1?' egg':' eggs')+' · '+T.n;
+  $('status').textContent=day<1?'Starts in '+(1-day)+(1-day==1?' day':' days'):day<=N?'Today is Day '+day+' of '+N+' · '+(N-day)+' to go':'Hatching period finished 🎉';
+  var g='',leg='';
+  for(var i=1;i<=N;i++){
+    var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i-1);
+    var cls='sq'+(M[i]?' ms':'')+(i<day?' past':'')+(i===day?' today':'');
+    g+='<div class="'+cls+'"'+(i===day?' aria-current="date"':'')+'>'+(M[i]?'<span class="e">'+M[i][1]+'</span>':'')+'<div class="n">'+i+'</div><div class="d">'+d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+'</div><div class="t">🌡 '+(i<L?T.t[0]:T.t[1])+'°C<br>💧 '+(i<L?T.h[0]:T.h[1])+'%</div>'+(M[i]?'<div class="m">'+M[i][0]+'</div>':'')+'</div>';
+  }
+  $('grid').innerHTML=g;
+  for(var k in M){
+    var dd=new Date(start.getFullYear(),start.getMonth(),start.getDate()+(+k)-1);
+    leg+='<div>'+M[k][1]+' <b>Day '+k+'</b> ('+dd.toLocaleDateString(undefined,{day:'numeric',month:'short'})+') – '+M[k][0]+'</div>';
+  }
+  leg+='<div style="margin-top:8px">🌡💧 <b>Days 1–'+(L-1)+':</b> '+T.t[0]+'°C, humidity '+T.h[0]+'% (turn eggs). <b>Days '+L+'–'+N+':</b> '+T.t[1]+'°C, humidity '+T.h[1]+'% (stop turning). Typical forced-air incubator guidance for '+T.n.toLowerCase()+' eggs; follow your incubator’s manual if it differs.</div>';
+  $('legend').innerHTML=leg;
+  window.scrollTo(0,0);
+}
+
+$('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var id=$('pickSel').value,b={name:$('name').value.trim(),type:$('type').value,eggs:parseInt($('eggs').value,10),start:$('start').value};
+  if(!b.name||!b.eggs||!b.start)return;
+  var ex=S.list.filter(function(x){return x.id===id})[0];
+  if(ex){ex.name=b.name;ex.type=b.type;ex.eggs=b.eggs;ex.start=b.start;b=ex}else{b.id='h'+Date.now();S.list.push(b)}
+  S.cur=b.id;wr();$('note').textContent='';show(b);scheduleAll(false);
+});
+$('back').addEventListener('click',function(){
+  refresh(S.cur);
+  $('calScreen').classList.add('hidden');$('formScreen').classList.remove('hidden');
+});
+function ln(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return Capacitor.Plugins.LocalNotifications}catch(e){}return null}
+async function scheduleAll(verbose){
+  var note=$('note'),P=ln();
+  if(!P){if(verbose)note.textContent='Notifications work inside the installed Android app.';return}
+  try{
+    var perm=await P.requestPermissions();
+    if(perm.display!=='granted'){note.textContent='Please allow notifications for this app in Android settings.';return}
+    try{var ex=await P.checkExactNotificationSetting();if(ex.exact_alarm!=='granted'){await P.changeExactNotificationSetting()}}catch(e){}
+    try{await P.createChannel({id:'hatch',name:'Hatch milestones',importance:5,visibility:1,vibration:true})}catch(e){}
+    var pend=await P.getPending();
+    if(pend.notifications&&pend.notifications.length)await P.cancel({notifications:pend.notifications.map(function(n){return{id:n.id}})});
+    var now=new Date(),list=[],id=1;
+    S.list.forEach(function(b){
+      var T=TYPES[b.type]||TYPES.chicken,start=parse(b.start);
+      [[T.c[0],'1st candling'],[T.c[1],'2nd candling'],[T.lock,'Lockdown']].forEach(function(m){
+        var at=new Date(start.getFullYear(),start.getMonth(),start.getDate()+m[0]-1,15,0,0);
+        if(at>now)list.push({id:id++,title:T.i+' '+b.name+' – Day '+m[0],body:m[1]+' today! ('+b.eggs+(b.eggs==1?' egg)':' eggs)'),channelId:'hatch',schedule:{at:at,allowWhileIdle:true}});
+      });
+    });
+    if(list.length){await P.schedule({notifications:list});note.textContent='✅ '+list.length+' notification'+(list.length>1?'s':'')+' set for 3:00 PM on candling and lockdown days (all your hatches).'}
+    else note.textContent='No upcoming milestone days.';
+  }catch(e){note.textContent='Couldn’t set notifications. Please try again.'}
+}
+$('remind').addEventListener('click',function(){scheduleAll(true)});
+refresh(S.cur);
+var saved=load();if(saved&&saved.name&&saved.start){show(saved);scheduleAll(false)}
+})();
+</script>
+</body>
+</html>
